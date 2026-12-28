@@ -2,7 +2,7 @@
 	"id": "bt-cyberpunk-red-dv-ruler",
 	"title": "BT Cyberpunk RED DV Ruler",
 	"description": "Adds a dynamic, color-coded range ruler using Cyberpunk RED difficulty values.",
-	"version": "0.1.16",
+	"version": "0.1.17",
 	"authors": [
 		{
 			"name": "DV Measurement"
