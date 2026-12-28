@@ -22,7 +22,6 @@ export class DVRangeRuler {
 	#origin = null;
 	#destination = null;
 	#svg = null;
-	#panel = null;
 	#tableCache = new Map();
 	#tablesLoading = null;
 	#missingDvTableNames = new Set();
@@ -76,10 +75,6 @@ export class DVRangeRuler {
 		`;
 		document.body.appendChild(this.#svg);
 
-		this.#panel = document.createElement("div");
-		this.#panel.className = "dv-ruler-panel";
-		this.#panel.hidden = true;
-		document.body.appendChild(this.#panel);
 	}
 
 	#bindEvents() {
@@ -244,35 +239,10 @@ export class DVRangeRuler {
 		labelBg.setAttribute("width", width);
 		labelBg.setAttribute("height", backgroundHeight);
 
-		this.#renderPanel(selectedWeapon, overlayRows[0].text, weaponResults);
-	}
-
-	#renderPanel(selectedWeapon, distanceLine, weaponResults) {
-		this.#panel.hidden = false;
-		const title = selectedWeapon
-			? foundry.utils.escapeHTML(selectedWeapon.title)
-			: game.i18n.localize("CPR.DV.Tool.SelectActor");
-		const rows = weaponResults.map(({ weapon, dv }) => {
-			const value = dv == null
-				? game.i18n.localize("CPR.DV.Panel.DvUnavailable")
-				: `DV ${dv}`;
-			return `
-				<li>
-					<span class="dv-ruler-weapon-name">${foundry.utils.escapeHTML(weapon.name ?? weapon.title)} -</span>
-					<span class="dv-ruler-weapon-dv" style="color:${dvColor(dv, game.settings.get(CFG.id, "colorScale"))}">${value}</span>
-				</li>
-			`;
-		}).join("");
-		this.#panel.innerHTML = `
-			<div class="dv-ruler-panel-heading">${title}</div>
-			<div>${distanceLine}</div>
-			<ul class="dv-ruler-weapon-list">${rows}</ul>
-		`;
 	}
 
 	#hideOverlay() {
 		if (!this.#svg) return;
 		this.#svg.querySelector(".dv-ruler-line-group")?.setAttribute("visibility", "hidden");
-		if (this.#panel) this.#panel.hidden = true;
 	}
 }
