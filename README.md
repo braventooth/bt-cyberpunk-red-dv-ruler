@@ -30,6 +30,8 @@ While a weapon ruler tool is selected, canvas left-drag is reserved for measurem
 
 The package command bundles the JavaScript into one browser-ready module file and copies the manifest, styles, and language file into the installable folder.
 
+The manifest points Foundry to the latest GitHub release. When publishing a release, update its `download` URL in `module.json` to the matching versioned release ZIP.
+
 The module does not define or substitute a DV table; Cyberpunk RED's range tables are the source of DV values.
 
 ## Development
