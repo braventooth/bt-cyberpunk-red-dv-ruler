@@ -1,0 +1,11 @@
+{
+	"CPR.DV.Tool.Title": "BT Cyberpunk RED DV Ruler",
+	"CPR.DV.Tool.SelectActor": "Control a token to choose a weapon DV table",
+	"CPR.DV.Tool.AllWeapons": "All equipped weapons",
+	"CPR.DV.Panel.DvUnavailable": "DV unavailable",
+	"CPR.DV.Panel.Title": "Cyberpunk RED DV",
+	"CPR.DV.Settings.ColorScale": "DV color scale",
+	"CPR.DV.Settings.ColorScaleHint": "Use range bands or a continuous green-to-red scale.",
+	"CPR.DV.Settings.ColorScaleBanded": "Banded",
+	"CPR.DV.Settings.ColorScaleContinuous": "Continuous"
+}

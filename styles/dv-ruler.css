@@ -1,0 +1,124 @@
+.dv-ruler-overlay {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 80;
+	pointer-events: none;
+	overflow: visible;
+}
+
+.dv-ruler-line {
+	stroke-width: 3;
+	stroke-linecap: round;
+	filter: drop-shadow(0 1px 2px #000);
+}
+
+.dv-ruler-origin {
+	stroke: #111;
+	stroke-width: 2;
+}
+
+.dv-ruler-label {
+	font-family: var(--font-primary);
+	font-size: 14px;
+	font-weight: 700;
+	paint-order: stroke;
+	stroke: rgba(0, 0, 0, 0.92);
+	stroke-width: 4px;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 1px 2px #000);
+}
+
+.dv-ruler-label-bg {
+	fill: rgba(10, 14, 18, 0.82);
+	stroke: rgba(255, 255, 255, 0.16);
+	stroke-width: 1;
+}
+
+.dv-ruler-panel {
+	position: fixed;
+	top: 78px;
+	right: 328px;
+	z-index: 81;
+	min-width: 220px;
+	max-width: 280px;
+	padding: 8px 10px;
+	color: #f4f4f4;
+	background: rgba(10, 14, 18, 0.88);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 6px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+.dv-ruler-panel-heading {
+	margin-bottom: 5px;
+	font-weight: 700;
+	color: #d4d4d4;
+}
+
+.dv-ruler-panel ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dv-ruler-panel .dv-ruler-weapon-list {
+	max-height: 45vh;
+	overflow-y: auto;
+}
+
+.dv-ruler-panel li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 2px 0;
+}
+
+.dv-ruler-panel li span {
+	white-space: nowrap;
+}
+
+.dv-ruler-panel .dv-ruler-weapon-name {
+	overflow: hidden;
+	color: #d4d4d4;
+	text-overflow: ellipsis;
+}
+
+.dv-ruler-panel .dv-ruler-weapon-dv {
+	color: #e9c46a;
+}
+
+.dv-ruler-active canvas#board {
+	cursor: crosshair;
+}
+
+.dv-ruler-tool-image {
+	display: block;
+	width: 30px;
+	height: 30px;
+	flex: 0 0 30px;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+.dv-ruler-image-control i,
+.dv-ruler-image-control svg,
+.dv-ruler-image-control [class~="fa"],
+.dv-ruler-image-control [class~="fas"],
+.dv-ruler-image-control [class~="fa-solid"],
+.dv-ruler-image-control.fa::before,
+.dv-ruler-image-control.fas::before,
+.dv-ruler-image-control.fa-solid::before,
+.dv-ruler-image-control::before {
+	display: none !important;
+	content: none !important;
+}
+
+.dv-ruler-image-control *::before,
+.dv-ruler-image-control *::after {
+	display: none !important;
+	content: none !important;
+}

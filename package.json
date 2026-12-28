@@ -1,0 +1,11 @@
+{
+	"name": "bt-cyberpunk-red-dv-ruler",
+	"version": "0.1.16",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "bun test tests/*.test.mjs",
+		"build": "bun build dv-measurement.mjs --outfile dist/dv-measurement.mjs --target browser --minify",
+		"package": "bun run build && bun scripts/package.mjs"
+	}
+}
