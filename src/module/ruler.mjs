@@ -1,4 +1,5 @@
 import { CFG } from "./config.mjs";
+import { createFrameScheduler } from "./frame-scheduler.mjs";
 import {
 	dvColor,
 	formatDvOverlayRows,
@@ -15,6 +16,11 @@ import {
 	sceneToClientPoint,
 } from "./scene-measurement.mjs";
 
+function setAttributeIfChanged(element, name, value) {
+	const text = String(value);
+	if (element.getAttribute(name) !== text) element.setAttribute(name, text);
+}
+
 export class DVRangeRuler {
 	#active = false;
 	#dragging = false;
@@ -25,6 +31,26 @@ export class DVRangeRuler {
 	#tableCache = new Map();
 	#tablesLoading = null;
 	#missingDvTableNames = new Set();
+	#rendering = false;
+	#renderPending = false;
+	#renderScheduler = createFrameScheduler((generation) => {
+		if (this.#rendering) {
+			this.#renderPending = true;
+			return;
+		}
+		this.#rendering = true;
+		void this.#render(generation)
+			.catch((error) => {
+				console.error(`${CFG.title} | Failed to render ruler.`, error);
+			})
+			.finally(() => {
+				this.#rendering = false;
+				if (this.#renderPending) {
+					this.#renderPending = false;
+					this.#renderScheduler.schedule();
+				}
+			});
+	});
 
 	activate() {
 		this.#createOverlay();
@@ -39,7 +65,7 @@ export class DVRangeRuler {
 	setSelectedWeapon(weapon) {
 		this.#selectedWeapon = weapon;
 		this.setActive(Boolean(weapon));
-		if (this.#origin && this.#destination) this.#render();
+		if (this.#origin && this.#destination) this.#renderScheduler.schedule();
 	}
 
 	syncControlState() {
@@ -48,7 +74,7 @@ export class DVRangeRuler {
 	}
 
 	refresh() {
-		if (this.#origin && this.#destination) this.#render();
+		if (this.#origin && this.#destination) this.#renderScheduler.schedule();
 	}
 
 	setActive(active) {
@@ -90,13 +116,13 @@ export class DVRangeRuler {
 		document.addEventListener("pointermove", (event) => {
 			if (!this.#dragging) return;
 			this.#destination = this.#clientToScene(event.clientX, event.clientY);
-			this.#render();
+			this.#renderScheduler.schedule();
 		});
 
 		window.addEventListener("pointerup", (event) => {
 			captureCanvasPointerUp(event, this.#dragging, (pointerEvent) => {
 				this.#destination = this.#clientToScene(pointerEvent.clientX, pointerEvent.clientY);
-				this.#render();
+				this.#renderScheduler.schedule();
 				this.#dragging = false;
 			});
 		}, true);
@@ -107,6 +133,8 @@ export class DVRangeRuler {
 	}
 
 	#cancel() {
+		this.#renderScheduler.cancel();
+		this.#renderPending = false;
 		this.#dragging = false;
 		this.#origin = null;
 		this.#destination = null;
@@ -170,7 +198,7 @@ export class DVRangeRuler {
 		return table;
 	}
 
-	async #render() {
+	async #render(generation) {
 		if (!this.#origin || !this.#destination) return;
 
 		const origin = this.#sceneToClient(this.#origin);
@@ -185,6 +213,7 @@ export class DVRangeRuler {
 			distance,
 			(tableName) => this.#getWeaponTable(tableName),
 		);
+		if (!this.#renderScheduler.isCurrent(generation)) return;
 		const knownDvs = weaponResults
 			.map((result) => result.dv)
 			.filter((dv) => dv != null);
@@ -220,16 +249,21 @@ export class DVRangeRuler {
 		const midpointY = (origin.y + destination.y) / 2;
 		const lineHeight = 18;
 		const firstBaseline = midpointY - 10 - (overlayRows.length - 1) * lineHeight;
-		labelText.replaceChildren();
-		labelText.setAttribute("x", midpointX);
-		labelText.setAttribute("y", firstBaseline);
-		for (const [index, row] of overlayRows.entries()) {
+		const tspans = [...labelText.children];
+		while (tspans.length < overlayRows.length) {
 			const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-			tspan.setAttribute("x", midpointX);
-			tspan.setAttribute("y", firstBaseline + index * lineHeight);
-			tspan.setAttribute("fill", dvColor(row.dv, game.settings.get(CFG.id, "colorScale")));
-			tspan.textContent = row.text;
 			labelText.appendChild(tspan);
+			tspans.push(tspan);
+		}
+		while (tspans.length > overlayRows.length) {
+			tspans.pop().remove();
+		}
+		for (const [index, row] of overlayRows.entries()) {
+			const tspan = tspans[index];
+			setAttributeIfChanged(tspan, "x", midpointX);
+			setAttributeIfChanged(tspan, "y", firstBaseline + index * lineHeight);
+			setAttributeIfChanged(tspan, "fill", dvColor(row.dv, game.settings.get(CFG.id, "colorScale")));
+			if (tspan.textContent !== row.text) tspan.textContent = row.text;
 		}
 
 		const width = Math.max(92, ...overlayRows.map((row) => row.text.length * 8));
